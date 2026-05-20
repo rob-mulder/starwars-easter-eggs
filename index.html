@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Star Wars Easter Eggs</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@300;400&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #ffe81f;
+      --bg:   #05050f;
+      --card: #0d0d1a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: #e8e8e8;
+      font-family: 'Roboto', sans-serif;
+      font-weight: 300;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* ── Starfield ── */
+    #stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle var(--d, 3s) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle { from { opacity: .15; } to { opacity: 1; } }
+
+    /* ── Hero ── */
+    header {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 80px 20px 60px;
+      background: radial-gradient(ellipse at top, #1a1a3e 0%, transparent 70%);
+    }
+
+    .crawl-wrapper {
+      perspective: 400px;
+      overflow: hidden;
+      height: 120px;
+      margin-bottom: 20px;
+    }
+    .crawl-text {
+      transform: rotateX(25deg);
+      transform-origin: bottom center;
+      color: var(--gold);
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(11px, 2vw, 16px);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      line-height: 1.9;
+      opacity: .85;
+    }
+
+    h1 {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(2.2rem, 6vw, 4.5rem);
+      color: var(--gold);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      text-shadow: 0 0 40px rgba(255,232,31,.4);
+    }
+    h1 span { color: #fff; }
+
+    .subtitle {
+      color: #aaa;
+      font-size: .95rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      margin-top: 10px;
+    }
+
+    /* ── Filters ── */
+    .filters {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(5,5,15,.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255,232,31,.12);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    .filter-btn {
+      background: transparent;
+      border: 1px solid rgba(255,232,31,.35);
+      color: #ccc;
+      padding: 5px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: .78rem;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      transition: all .2s;
+    }
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #000;
+      font-weight: 700;
+    }
+
+    /* ── Search ── */
+    .search-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 500px;
+      margin: 30px auto 10px;
+      padding: 0 20px;
+    }
+    .search-wrap input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid rgba(255,232,31,.25);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: .9rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .search-wrap input:focus { border-color: var(--gold); }
+    .search-wrap input::placeholder { color: #555; }
+
+    /* ── Grid ── */
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 20px 80px;
+    }
+
+    .count {
+      text-align: center;
+      color: #aaa;
+      font-size: .8rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s, border-color .2s;
+      cursor: default;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,0,0,.6);
+      border-color: rgba(255,232,31,.25);
+    }
+
+    /* Image area */
+    .card-img-wrap {
+      position: relative;
+      width: 100%;
+      height: 170px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      transition: transform .4s ease;
+      filter: brightness(.85);
+    }
+    .card:hover .card-img-wrap img {
+      transform: scale(1.04);
+      filter: brightness(1);
+    }
+    /* gradient overlay at bottom of image */
+    .card-img-wrap::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 70%;
+      background: linear-gradient(to top, var(--card), transparent);
+      pointer-events: none;
+    }
+    /* top accent bar */
+    .card-img-wrap::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent, var(--gold));
+      z-index: 2;
+    }
+    /* movie label on image */
+    .card-movie {
+      position: absolute;
+      bottom: 10px;
+      left: 14px;
+      z-index: 3;
+      font-size: .68rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--accent, var(--gold));
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      text-shadow: 0 1px 4px rgba(0,0,0,.9);
+    }
+
+    /* Text body */
+    .card-body {
+      padding: 16px 18px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card h2 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    .card p {
+      font-size: .845rem;
+      color: #a8a8bc;
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: .65rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(255,232,31,.07);
+      color: var(--accent, var(--gold));
+      border: 1px solid rgba(255,232,31,.18);
+      align-self: flex-start;
+    }
+
+    .card.hidden { display: none; }
+
+    /* ── Footer ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 30px 20px;
+      color: #444;
+      font-size: .75rem;
+      letter-spacing: .1em;
+      border-top: 1px solid rgba(255,255,255,.05);
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #2a2a4a; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<header>
+  <div class="crawl-wrapper">
+    <p class="crawl-text">
+      A long time ago in a galaxy far, far away&hellip;&nbsp;&nbsp;
+      Hidden secrets, clever callbacks, and sneaky references
+      have been woven into every Star Wars film.
+      Here is the complete archive of Easter eggs.
+    </p>
+  </div>
+  <h1><span>Star Wars</span><br>Easter Eggs</h1>
+  <p class="subtitle">Every hidden secret across the Skywalker Saga &amp; beyond</p>
+</header>
+
+<div class="search-wrap">
+  <input type="text" id="search" placeholder="Search Easter eggs…" autocomplete="off" />
+</div>
+
+<nav class="filters" id="filters"></nav>
+
+<main>
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>May the Force be with you &mdash; Always</footer>
+
+<script>
+// ── Movie poster images (Wikipedia) ─────────────────────────────────────────
+const MOVIE_POSTERS = {
+  "A New Hope":               "https://upload.wikimedia.org/wikipedia/en/8/87/StarWarsMoviePoster1977.jpg",
+  "The Empire Strikes Back":  "https://upload.wikimedia.org/wikipedia/en/3/3f/The_Empire_Strikes_Back_%281980_film%29.jpg",
+  "Return of the Jedi":       "https://upload.wikimedia.org/wikipedia/en/b/b2/ReturnOfTheJediPoster1983.jpg",
+  "The Phantom Menace":       "https://upload.wikimedia.org/wikipedia/en/4/40/Star_Wars_Phantom_Menace_poster.jpg",
+  "Attack of the Clones":     "https://upload.wikimedia.org/wikipedia/en/3/32/Star_Wars_-_Episode_II_Attack_of_the_Clones_%28movie_poster%29.jpg",
+  "Revenge of the Sith":      "https://upload.wikimedia.org/wikipedia/en/9/93/Star_Wars_Episode_III_Revenge_of_the_Sith_poster.jpg",
+  "The Force Awakens":        "https://upload.wikimedia.org/wikipedia/en/a/a2/Star_Wars_The_Force_Awakens_Theatrical_Poster.jpg",
+  "Rogue One":                "https://upload.wikimedia.org/wikipedia/en/d/d4/Rogue_One%2C_A_Star_Wars_Story_poster.png",
+  "The Last Jedi":            "https://upload.wikimedia.org/wikipedia/en/7/7f/Star_Wars_The_Last_Jedi.jpg",
+  "Solo: A Star Wars Story":  "https://upload.wikimedia.org/wikipedia/en/5/54/Solo_A_Star_Wars_Story_poster.jpg",
+  "The Rise of Skywalker":    "https://upload.wikimedia.org/wikipedia/en/a/af/Star_Wars_The_Rise_of_Skywalker_poster.jpg",
+  "All Films":                "https://upload.wikimedia.org/wikipedia/en/8/87/StarWarsMoviePoster1977.jpg",
+};
+
+// YouTube thumbnail helper
+const yt = id => `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+
+// ── Easter egg data ───────────────────────────────────────────────────────────
+const EGGS = [
+  // ─ A NEW HOPE ─
+  {
+    movie: "A New Hope", year: 1977,
+    title: "THX 1138 Cell Block",
+    desc: "When Han Solo radios the Death Star control room he says: \"We're sending a prisoner transfer from cell block 1138\" — a direct shout-out to George Lucas's debut film THX 1138 (1971).",
+    tag: "Director Reference",
+    img: yt("HlnbosfMTuw"),
+  },
+  {
+    movie: "A New Hope", year: 1977,
+    title: "The Wilhelm Scream",
+    desc: "A stormtrooper plunging into a chasm on the Death Star lets out the legendary Wilhelm Scream — the same stock sound effect used in hundreds of Hollywood films since 1951, tracked down and named by sound designer Ben Burtt.",
+    tag: "Sound Effect",
+    img: yt("Ja4v-qiFvBg"),
+  },
+  {
+    movie: "A New Hope", year: 1977,
+    title: "The Head-Bumping Stormtrooper",
+    desc: "During the trash-compactor scene a stormtrooper clearly bumps his helmet on a rising blast door. Lucas later added a comedic 'thunk' sound in the 1997 Special Edition — and it became a beloved callback to Jango Fett in Attack of the Clones.",
+    tag: "On-Set Accident",
+    img: yt("Ja4v-qiFvBg"),
+  },
+  {
+    movie: "A New Hope", year: 1977,
+    title: "Cell 2187 — Declaration of Independence",
+    desc: "Princess Leia is held in detention block AA-23, cell 2187 — the year the Declaration of Independence was signed. It also became Finn's stormtrooper designation FN-2187 in The Force Awakens.",
+    tag: "Historical Reference",
+  },
+  {
+    movie: "A New Hope", year: 1977,
+    title: "Luke's Binoculars Are an Argus Camera",
+    desc: "The macrobinoculars Luke uses on Tatooine are an Argus C3 camera used by ILM on set, spray-painted and flipped upside down — one of many repurposed everyday objects turned into Star Wars props.",
+    tag: "Prop Repurpose",
+  },
+  {
+    movie: "A New Hope", year: 1977,
+    title: "Docking Bay 94 & Bay 327",
+    desc: "The Millennium Falcon departs Mos Eisley from Docking Bay 94, then docks in Bay 327 aboard the Death Star. Numbers that quietly recur across the saga.",
+    tag: "Recurring Number",
+  },
+
+  // ─ THE EMPIRE STRIKES BACK ─
+  {
+    movie: "The Empire Strikes Back", year: 1980,
+    title: "Potato Asteroid",
+    desc: "In the Death Star asteroid field chase, one 'asteroid' is actually a potato and another is a sneaker — props thrown in front of the camera by crew members as a prank. ILM artists later confirmed it.",
+    tag: "Crew Prank",
+    img: yt("QH_XQQvgNIY"),
+  },
+  {
+    movie: "The Empire Strikes Back", year: 1980,
+    title: "The Wilhelm Scream Returns",
+    desc: "A Rebel soldier hit during the Battle of Hoth lets out the Wilhelm Scream — carrying on the tradition Ben Burtt started in A New Hope.",
+    tag: "Sound Effect",
+    img: yt("Ja4v-qiFvBg"),
+  },
+  {
+    movie: "The Empire Strikes Back", year: 1980,
+    title: "Yoda's ET-Inspired Ears",
+    desc: "Yoda's puppet design was partly inspired by Albert Einstein, which visually connected him to the creature Spielberg would create for E.T. (1982) — setting up the senate Easter egg sixteen years later.",
+    tag: "Design Connection",
+  },
+
+  // ─ RETURN OF THE JEDI ─
+  {
+    movie: "Return of the Jedi", year: 1983,
+    title: "The Wilhelm Scream on the Sail Barge",
+    desc: "During the Sarlacc Pit battle, yet another victim falls screaming the Wilhelm Scream — keeping the saga's longest-running audio tradition alive.",
+    tag: "Sound Effect",
+    img: yt("Ja4v-qiFvBg"),
+  },
+  {
+    movie: "Return of the Jedi", year: 1983,
+    title: "Ewokese Is Partly Tibetan",
+    desc: "The Ewok language was constructed by sound designer Ben Burtt using recordings of the Kalmyk and Tibetan languages slowed and layered — a hidden homage to real-world indigenous cultures.",
+    tag: "Language Design",
+  },
+  {
+    movie: "Return of the Jedi", year: 1983,
+    title: "The A-Team Van in the Space Battle",
+    desc: "A model of the van from The A-Team TV show was hidden among the debris during the Battle of Endor — one of many real-world objects ILM secretly included in background model shots.",
+    tag: "Hidden Object",
+  },
+
+  // ─ THE PHANTOM MENACE ─
+  {
+    movie: "The Phantom Menace", year: 1999,
+    title: "E.T.'s Species in the Galactic Senate",
+    desc: "During the Senate no-confidence vote, three delegates clearly belong to E.T.'s species. George Lucas returned the favour after Spielberg had hidden R2-D2 and C-3PO in Egyptian hieroglyphics in Raiders of the Lost Ark. The lead senator is named 'Greblieps' — 'Spielberg' backwards.",
+    tag: "Cross-Film Cameo",
+    img: yt("yci-x54Ozx0"),
+  },
+  {
+    movie: "The Phantom Menace", year: 1999,
+    title: "Battle Droid OOM-1138",
+    desc: "A battle droid designated OOM-1138 appears during the ground assault on Naboo — another homage to George Lucas's debut film THX 1138 (1971).",
+    tag: "Director Reference",
+    img: yt("HlnbosfMTuw"),
+  },
+  {
+    movie: "The Phantom Menace", year: 1999,
+    title: "Pod Racer #1138",
+    desc: "In the Boonta Eve Classic podrace, one competitor carries the number 1138 on their vehicle. Lucas's lucky number strikes again.",
+    tag: "Director Reference",
+    img: yt("HlnbosfMTuw"),
+  },
+  {
+    movie: "The Phantom Menace", year: 1999,
+    title: "Nute Gunray — Newt Gingrich Mashup",
+    desc: "Viceroy Nute Gunray's name is a portmanteau of Republican politicians Newt Gingrich and Ronald Reagan — a political in-joke Lucas has never officially confirmed.",
+    tag: "Name Pun",
+  },
+  {
+    movie: "The Phantom Menace", year: 1999,
+    title: "Anakin Built C-3PO",
+    desc: "Young Anakin Skywalker is revealed to have constructed C-3PO — tying the saga's most recognisable droid directly to the future Darth Vader from the very beginning.",
+    tag: "Saga Callback",
+  },
+
+  // ─ ATTACK OF THE CLONES ─
+  {
+    movie: "Attack of the Clones", year: 2002,
+    title: "Clone Trooper CT-1138",
+    desc: "A clone trooper in the Geonosis arena battle has the designation CT-1138 visibly printed on his armour — the Lucas signature number appearing in uniform.",
+    tag: "Director Reference",
+    img: yt("HlnbosfMTuw"),
+  },
+  {
+    movie: "Attack of the Clones", year: 2002,
+    title: "Jango Fett's Deliberate Head Bump",
+    desc: "Jango Fett bumps his head boarding Slave I on Kamino — a deliberate callback to the accidental stormtrooper bump in A New Hope. George Lucas confirmed it, since Jango's DNA is the template for all clone troopers.",
+    tag: "Self-Reference",
+  },
+  {
+    movie: "Attack of the Clones", year: 2002,
+    title: "Dex's Diner Secret Menu",
+    desc: "The menu board at Dexter Jettster's diner is written in Aurebesh (the Star Wars alphabet). Fans who translated it found typical diner fare — and one item labelled 'Jawa Juice'.",
+    tag: "Hidden Text",
+  },
+
+  // ─ REVENGE OF THE SITH ─
+  {
+    movie: "Revenge of the Sith", year: 2005,
+    title: "The Millennium Falcon at Coruscant",
+    desc: "In a wide establishing shot of the Senate District docking bays, the Millennium Falcon can be spotted landing — a cameo 15 years before the ship becomes plot-relevant. George Lucas confirmed it is the Falcon.",
+    tag: "Hidden Ship",
+    img: yt("0N5_hc8qT-w"),
+  },
+  {
+    movie: "Revenge of the Sith", year: 2005,
+    title: "Grievous's Cough Came from George Lucas",
+    desc: "General Grievous's signature wheeze-cough was suggested by Lucas, who had a bad cold during pre-production voice sessions. It was kept and became one of the character's defining traits.",
+    tag: "On-Set Origin",
+  },
+  {
+    movie: "Revenge of the Sith", year: 2005,
+    title: "Tantive IV Departs in the Final Scene",
+    desc: "In the closing moments, the Tantive IV — Princess Leia's ship boarded at the very start of A New Hope — is seen leaving the dock above Naboo, visually completing the circle between the two trilogies.",
+    tag: "Saga Callback",
+  },
+  {
+    movie: "Revenge of the Sith", year: 2005,
+    title: "Jar Jar Binks Near Palpatine",
+    desc: "Jar Jar appears in the Senate seated conspicuously close to Palpatine — a lingering in-joke for fans of the 'Darth Jar Jar' theory, which posits he was cut from an arc as a secret Sith collaborator.",
+    tag: "Cut Storyline",
+  },
+
+  // ─ THE FORCE AWAKENS ─
+  {
+    movie: "The Force Awakens", year: 2015,
+    title: "FN-2187 — Leia's Cell Block",
+    desc: "Finn's stormtrooper designation FN-2187 is a direct reference to cell 2187 where Princess Leia was imprisoned in A New Hope — the number reused 38 years later.",
+    tag: "Saga Callback",
+  },
+  {
+    movie: "The Force Awakens", year: 2015,
+    title: "Han's Gold Dice",
+    desc: "A pair of golden dice hang in the Millennium Falcon cockpit — visible as far back as A New Hope. Used by Han to win the Falcon from Lando, they become a key emotional prop in The Last Jedi.",
+    tag: "Recurring Prop",
+  },
+  {
+    movie: "The Force Awakens", year: 2015,
+    title: "The Dejarik Board Mid-Game",
+    desc: "The holographic chess board aboard the Falcon still has the same monster pieces from A New Hope, apparently mid-game — as if nobody finished the match in 32 years.",
+    tag: "Prop Continuity",
+  },
+  {
+    movie: "The Force Awakens", year: 2015,
+    title: "Rey's Rebel Pilot Doll",
+    desc: "Rey's makeshift AT-AT home on Jakku contains a small cloth doll dressed in a Rebel X-wing pilot suit — a nod to the heroes she has only heard legends about.",
+    tag: "Prop Detail",
+  },
+  {
+    movie: "The Force Awakens", year: 2015,
+    title: "Darth Vader's Melted Helmet",
+    desc: "Kylo Ren keeps the charred remains of Darth Vader's helmet as a shrine — matching exactly how it looked after the Return of the Jedi funeral pyre.",
+    tag: "Prop Continuity",
+  },
+  {
+    movie: "The Force Awakens", year: 2015,
+    title: "Constable Zuvio — The Cut Character",
+    desc: "A Kyuzo alien named Constable Zuvio was heavily merchandised before release — toys, cards, posters — yet his scenes were cut entirely. One of the most prominent 'Easter egg absences' in franchise history.",
+    tag: "Cut Character",
+  },
+
+  // ─ ROGUE ONE ─
+  {
+    movie: "Rogue One", year: 2016,
+    title: "Dr. Evazan & Ponda Baba on Jedha",
+    desc: "The two cantina thugs from A New Hope ('He doesn't like you!') appear on the streets of Jedha City — which means they then travel to Tatooine for their fateful meeting with Obi-Wan Kenobi's lightsaber.",
+    tag: "Character Cameo",
+  },
+  {
+    movie: "Rogue One", year: 2016,
+    title: "Blue Milk in the Rebel Base",
+    desc: "A carton of iconic blue milk — first seen at Luke's breakfast table in A New Hope — sits on a table in the Yavin IV base. A tiny nod linking the two films.",
+    tag: "Prop Cameo",
+  },
+  {
+    movie: "Rogue One", year: 2016,
+    title: "Gold & Red Leaders — Real Archival Footage",
+    desc: "Red Leader and Gold Leader appear during the Battle of Scarif using digitally restored footage of the original actors from A New Hope — footage discovered in previously unexamined cans at Skywalker Ranch.",
+    tag: "Archival Footage",
+  },
+  {
+    movie: "Rogue One", year: 2016,
+    title: "R2-D2 & C-3PO in the Hangar",
+    desc: "Just before the fleet launches to Scarif, R2-D2 and C-3PO can be spotted in the Yavin IV hangar — moments before they board the Tantive IV that opens A New Hope.",
+    tag: "Character Cameo",
+  },
+  {
+    movie: "Rogue One", year: 2016,
+    title: "Darth Vader's Castle on Mustafar",
+    desc: "Vader's fortress sits on Mustafar — the very volcanic world where he was nearly killed and Padmé died. His choice of home is a permanent act of self-punishment. The design came from Ralph McQuarrie concept art Lucas commissioned but never used in the original trilogy.",
+    tag: "Lore Detail",
+  },
+
+  // ─ THE LAST JEDI ─
+  {
+    movie: "The Last Jedi", year: 2017,
+    title: "Porgs Exist Because of Real Puffins",
+    desc: "Skellig Michael (Ahch-To's filming location) is a protected puffin sanctuary. The crew couldn't remove the birds, so Rian Johnson replaced them digitally with Porgs — making the creatures a real-world Easter egg.",
+    tag: "Real-World Origin",
+  },
+  {
+    movie: "The Last Jedi", year: 2017,
+    title: "Han's Dice — Prop That Spans Three Films",
+    desc: "The gold dice last seen in A New Hope become central to the plot: Luke Force-projects them for Leia as a farewell, then Kylo watches them fade — revealing the entire encounter was a projection.",
+    tag: "Recurring Prop",
+  },
+  {
+    movie: "The Last Jedi", year: 2017,
+    title: "The Caretakers Speak Reversed Icelandic",
+    desc: "The fish-nun caretakers on Ahch-To speak a language built from slowed and reversed Icelandic recordings — another homage to a real-world language hidden inside the galaxy far, far away.",
+    tag: "Language Design",
+  },
+  {
+    movie: "The Last Jedi", year: 2017,
+    title: "Joseph Gordon-Levitt as Slowen Lo",
+    desc: "Director Rian Johnson cast frequent collaborator Joseph Gordon-Levitt as the voice of Slowen Lo — the alien who reports Finn and Rose to Canto Bight authorities. A voice-only cameo.",
+    tag: "Director Cameo",
+  },
+
+  // ─ SOLO ─
+  {
+    movie: "Solo: A Star Wars Story", year: 2018,
+    title: "Han Wins the Falcon in Sabacc",
+    desc: "Han Solo wins the Millennium Falcon from Lando Calrissian in a card game — fulfilling the backstory he teased in The Empire Strikes Back ('I won it from Lando Calrissian in a card game').",
+    tag: "Saga Callback",
+  },
+  {
+    movie: "Solo: A Star Wars Story", year: 2018,
+    title: "Han Gets His Surname from an Officer",
+    desc: "When Han enlists in the Imperial Navy, an officer asks his family name. He has none, so the officer assigns him 'Solo' on the spot. His iconic surname is a bureaucratic accident.",
+    tag: "Origin Story",
+    img: yt("YpmjseSy4HU"),
+  },
+  {
+    movie: "Solo: A Star Wars Story", year: 2018,
+    title: "Darth Maul's Return",
+    desc: "Maul appears as the Crimson Dawn crime boss — shocking audiences who only knew the theatrical films. Viewers of The Clone Wars and Rebels already knew he survived being bisected in The Phantom Menace.",
+    tag: "Animated Canon Bridge",
+    img: yt("ta_JdqP_1T4"),
+  },
+  {
+    movie: "Solo: A Star Wars Story", year: 2018,
+    title: "The Kessel Run Explained",
+    desc: "Han's boast from A New Hope ('made the Kessel Run in less than 12 parsecs') finally gets a canon explanation: the parsec count refers to how tightly he navigated the Maelstrom, not the ship's speed.",
+    tag: "Lore Payoff",
+  },
+  {
+    movie: "Solo: A Star Wars Story", year: 2018,
+    title: "Enfys Nest Seeds the Rebellion",
+    desc: "The Cloud-Riders' stolen coaxium goes to Saw Gerrera's partisans — directly planting the seeds of the Rebel Alliance and connecting to Rogue One. Director Gareth Edwards confirmed this was intentional.",
+    tag: "Cross-Film Canon",
+  },
+
+  // ─ THE RISE OF SKYWALKER ─
+  {
+    movie: "The Rise of Skywalker", year: 2019,
+    title: "Wedge Antilles Returns After 36 Years",
+    desc: "Denis Lawson reprises Wedge Antilles — the Rebel pilot who survived both Death Star battles — during the final assault on Exegol. A 36-year gap between appearances in the main saga.",
+    tag: "Character Return",
+  },
+  {
+    movie: "The Rise of Skywalker", year: 2019,
+    title: "The Voices of All the Jedi",
+    desc: "When Rey stands alone against Palpatine, she hears voices of every Jedi who ever lived: Anakin, Obi-Wan, Yoda, Qui-Gon, Mace Windu, Kanan Jarrus, Ahsoka Tano, and more — a cameo cavalcade for saga fans.",
+    tag: "Saga Callback",
+    img: yt("GvR-5dJmaEs"),
+  },
+  {
+    movie: "The Rise of Skywalker", year: 2019,
+    title: "Rey Adopts the Skywalker Name",
+    desc: "Rey calling herself 'Rey Skywalker' mirrors the saga's very first scene introducing Luke Skywalker — beginning and end, the name that defines the entire nine-film arc.",
+    tag: "Saga Callback",
+  },
+  {
+    movie: "The Rise of Skywalker", year: 2019,
+    title: "Babu Frik's Real-World Design Inspiration",
+    desc: "The tiny droidsmith Babu Frik was designed partly after a photograph of a small elderly man the costume department found in a magazine — his proportions and posture directly referenced.",
+    tag: "Design Origin",
+  },
+
+  // ─ CROSS-FILM RUNNING GAGS ─
+  {
+    movie: "All Films", year: 1977,
+    title: '"I Have a Bad Feeling About This"',
+    desc: "Said at least once in every Star Wars film. The line started with Luke in A New Hope and has since been delivered by droids, smugglers, Jedi, and villains. In Rogue One, K-2SO says it and Cassian tells him to stop.",
+    tag: "Running Gag",
+  },
+  {
+    movie: "All Films", year: 1977,
+    title: "The Wilhelm Scream — Saga-Long Tradition",
+    desc: "The Wilhelm Scream appears in A New Hope, Empire, Jedi, Phantom Menace, Attack of the Clones, Revenge of the Sith, and The Force Awakens — a continuous chain from 1977 to 2015 maintained by Ben Burtt.",
+    tag: "Sound Effect",
+    img: yt("Ja4v-qiFvBg"),
+  },
+  {
+    movie: "All Films", year: 1977,
+    title: "THX 1138 — George Lucas's Hidden Signature",
+    desc: "Every film George Lucas directed contains a reference to his 1971 debut THX 1138: cell numbers, droid designations, racer numbers, clone trooper IDs. It is his personal watermark across the saga.",
+    tag: "Director Reference",
+    img: yt("HlnbosfMTuw"),
+  },
+  {
+    movie: "All Films", year: 1977,
+    title: "R2-D2 & C-3PO as Egyptian Hieroglyphics",
+    desc: "In Raiders of the Lost Ark (1981), hieroglyphics inside a pyramid include unmistakable carvings of R2-D2 and C-3PO. Spielberg's tribute to Lucas — which Lucas later repaid with the E.T. senate cameo in The Phantom Menace.",
+    tag: "Cross-Universe Cameo",
+  },
+];
+
+// ── Movie colour palette ─────────────────────────────────────────────────────
+const MOVIE_COLORS = {
+  "A New Hope":               "#ffe81f",
+  "The Empire Strikes Back":  "#6ee7f7",
+  "Return of the Jedi":       "#4ade80",
+  "The Phantom Menace":       "#f97316",
+  "Attack of the Clones":     "#a78bfa",
+  "Revenge of the Sith":      "#f43f5e",
+  "The Force Awakens":        "#38bdf8",
+  "Rogue One":                "#94a3b8",
+  "The Last Jedi":            "#fb923c",
+  "Solo: A Star Wars Story":  "#fbbf24",
+  "The Rise of Skywalker":    "#34d399",
+  "All Films":                "#e879f9",
+};
+
+// ── Starfield ────────────────────────────────────────────────────────────────
+(function() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 220; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + .4;
+    s.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${(Math.random()*4+1.5).toFixed(1)}s;animation-delay:${(Math.random()*5).toFixed(1)}s;`;
+    container.appendChild(s);
+  }
+})();
+
+// ── Build UI ─────────────────────────────────────────────────────────────────
+const grid     = document.getElementById('grid');
+const filtersEl = document.getElementById('filters');
+const countEl  = document.getElementById('count');
+const searchEl = document.getElementById('search');
+
+let activeFilter = 'All';
+
+const movies = ['All', ...Object.keys(MOVIE_COLORS)];
+movies.forEach(m => {
+  const btn = document.createElement('button');
+  btn.className = 'filter-btn' + (m === 'All' ? ' active' : '');
+  btn.textContent = m;
+  btn.addEventListener('click', () => {
+    activeFilter = m;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  });
+  filtersEl.appendChild(btn);
+});
+
+EGGS.forEach(egg => {
+  const color  = MOVIE_COLORS[egg.movie] || '#ffe81f';
+  const imgSrc = egg.img || MOVIE_POSTERS[egg.movie] || MOVIE_POSTERS["A New Hope"];
+  const label  = egg.movie === 'All Films'
+    ? 'All Films'
+    : `${egg.movie} (${egg.year})`;
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.style.setProperty('--accent', color);
+  card.dataset.movie  = egg.movie;
+  card.dataset.search = (egg.title + ' ' + egg.desc + ' ' + egg.movie + ' ' + egg.tag).toLowerCase();
+  card.innerHTML = `
+    <div class="card-img-wrap">
+      <img src="${imgSrc}" alt="${egg.title}" loading="lazy" />
+      <div class="card-movie">${label}</div>
+    </div>
+    <div class="card-body">
+      <h2>${egg.title}</h2>
+      <p>${egg.desc}</p>
+      <span class="badge">${egg.tag}</span>
+    </div>
+  `;
+  grid.appendChild(card);
+});
+
+function applyFilters() {
+  const q = searchEl.value.toLowerCase().trim();
+  let visible = 0;
+  document.querySelectorAll('.card').forEach(card => {
+    const show = (activeFilter === 'All' || card.dataset.movie === activeFilter)
+              && (!q || card.dataset.search.includes(q));
+    card.classList.toggle('hidden', !show);
+    if (show) visible++;
+  });
+  countEl.textContent = `${visible} Easter egg${visible !== 1 ? 's' : ''} found`;
+}
+
+searchEl.addEventListener('input', applyFilters);
+applyFilters();
+</script>
+</body>
+</html>
